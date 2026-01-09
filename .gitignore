@@ -1,0 +1,114 @@
+# ============ AMBIENTE VIRTUAL ============
+venv/
+ENV/
+env/
+*.venv
+.venv/
+
+# ============ ARQUIVOS PYTHON ============
+# Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Distribuição / instalação
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ============ FLASK ESPECÍFICO ============
+# Instance folder (cuidado com arquivos sensíveis!)
+instance/*
+!instance/.gitkeep
+
+# Arquivos de sessão
+flask_session/
+
+# ============ BANCO DE DADOS ============
+*.db
+*.sqlite
+*.sqlite3
+
+# ============ ARQUIVOS SENSÍVEIS ============
+# Chaves, credenciais, tokens
+*.key
+*.pem
+*.p12
+*.crt
+secrets.py
+config_secret.py
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# ============ LOGS ============
+*.log
+logs/
+
+# ============ SISTEMA OPERACIONAL ============
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ============ EDITORES/IDEs ============
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm
+.idea/
+*.iml
+
+# Sublime Text
+*.sublime-*
+
+# ============ ARQUIVOS TEMPORÁRIOS ============
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.temp
+
+# ============ SEU PROJETO ============
+# Pasta de exports (se for gerada automaticamente)
+exports/
+
+# Arquivos Excel/CSV gerados (se for temporário)
+*.xlsx
+*.csv
+*.xls
+
+# ============ OUTROS ============
+# Dump do pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Jupyter
+.ipynb_checkpoints/

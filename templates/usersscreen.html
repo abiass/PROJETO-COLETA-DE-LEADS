@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuários - Lead Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFD000;
+            --primary-soft: #FFF6CC;
+            --primary-dark: #E6BE00;
+            --bg-main: #F8F9FB;
+            --bg-card: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border-soft: #E5E7EB;
+            --shadow-soft: 0 12px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        /* BASE */
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-soft);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1050;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .sidebar-close-btn:hover {
+            background: var(--primary-soft);
+            color: var(--text-main);
+        }
+
+        .user-info {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-soft);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 68px;
+            height: 68px;
+            background: var(--primary-soft);
+            color: #9A7B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 12px;
+        }
+
+        /* MENU */
+        .nav-link {
+            margin: 4px 14px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 10px 14px;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: #1F2937;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+        .main-content {
+            margin-left: 250px;
+            padding: 24px;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* TOP BAR */
+        .navbar-top {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 100;
+        }
+
+        /* CARDS */
+        .card-box {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* TABELA */
+        .table thead {
+            background: var(--primary-soft);
+        }
+
+        .table th {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* MODAL */
+        .modal-content {
+            border-radius: 18px;
+            border: none;
+        }
+
+        /* ALERT */
+        .alert {
+            border-radius: 14px;
+            border: none;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+                box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+                z-index: 1060;
+            }
+            
+            .sidebar-close-btn {
+                display: block;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        /* Overlay para fechar sidebar ao clicar fora */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay para fechar sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-users me-2"></i>Lead Manager</h4>
+            <button class="sidebar-close-btn" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h5 id="userName">Usuário</h5>
+        </div>
+        <nav class="nav flex-column mt-3">
+            <a class="nav-link" href="#" id="navHome">
+                <i class="fas fa-house"></i> Home
+            </a>
+            <a class="nav-link" href="#" id="navDashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a class="nav-link active" href="#" id="navUsers">
+                <i class="fas fa-users-cog"></i> Usuários
+            </a>
+            <a class="nav-link mt-4 text-warning" href="#" id="navLogout">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </a>
+        </nav>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="navbar-top d-flex justify-content-between align-items-center">
+            <button class="btn btn-outline-primary" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h4 class="mb-0">Usuários</h4>
+            <div class="dropdown">
+                <button class="btn btn-link text-dark" data-bs-toggle="dropdown">
+                    <i class="fas fa-user-circle fa-lg"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><h6 class="dropdown-header" id="dropdownName"></h6></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="#" id="dropdownLogout"><i class="fas fa-sign-out-alt me-2"></i>Sair</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5>Gerenciar Usuários</h5>
+            <button class="btn btn-primary btn-sm" id="btnNewUser">
+                <i class="fas fa-plus me-1"></i> Novo Usuário
+            </button>
+        </div>
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table class="table table-hover" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Status</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <ul class="pagination" id="pagination"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Novo/Editar Usuário -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalTitle">Novo Usuário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+                        <div class="mb-3">
+                            <label for="userNameInput" class="form-label">Nome</label>
+                            <input type="text" class="form-control" id="userNameInput" required>
+                        </div>
+
+                        <div class="mb-3" id="statusField">
+                            <label for="userStatusInput" class="form-label">Status</label>
+                            <select class="form-control" id="userStatusInput">
+                                <option value="ativo">Ativo</option>
+                                <option value="inativo">Inativo</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="passwordField">
+                            <label for="userPasswordInput" class="form-label">Senha</label>
+                            <input type="password" class="form-control" id="userPasswordInput">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveUser">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Tem certeza que deseja excluir este usuário?</p>
+                    <p class="text-muted small">Esta ação não pode ser desfeita.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmDelete">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Elementos DOM
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const userName = document.getElementById('userName');
+        const dropdownName = document.getElementById('dropdownName');
+        const btnNewUser = document.getElementById('btnNewUser');
+        const btnSaveUser = document.getElementById('btnSaveUser');
+        const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+        
+        // Modais
+        const userModal = new bootstrap.Modal(document.getElementById('userModal'));
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        
+        // Variáveis
+        let editingUserId = null;
+        let deletingUserId = null;
+        const token = localStorage.getItem('access_token');
+        let currentPage = 1;
+        const perPage = 10;
+
+        // Função para abrir/fechar sidebar
+        function toggleSidebar(open) {
+            if (open === undefined) {
+                open = !sidebar.classList.contains('active');
+            }
+            
+            if (open) {
+                sidebar.classList.add('active');
+                sidebarOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Verificar autenticação
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = '/';
+                return null;
+            }
+            
+            try {
+                return JSON.parse(user);
+            } catch (error) {
+                console.error('Erro ao processar dados do usuário:', error);
+                logout();
+                return null;
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Alert function
+        function showAlert(message, type) {
+            const alertContainer = document.createElement('div');
+            alertContainer.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertContainer.style.top = '20px';
+            alertContainer.style.right = '20px';
+            alertContainer.style.zIndex = '9999';
+            
+            alertContainer.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertContainer);
+            
+            setTimeout(() => {
+                if (alertContainer.parentNode) {
+                    alertContainer.remove();
+                }
+            }, 5000);
+        }
+
+        function getStatusText(status) {
+            return status === 'inativo' ? 'Inativo' : 'Ativo';
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Preencher dados do usuário
+            userName.textContent = user.name;
+            dropdownName.textContent = user.name;
+
+            // Event listeners para sidebar
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSidebar();
+            });
+            
+            sidebarClose.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSidebar(false);
+            });
+            
+            sidebarOverlay.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSidebar(false);
+            });
+
+            // Fechar sidebar ao clicar em um link
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 992) {
+                        toggleSidebar(false);
+                    }
+                });
+            });
+
+            // Fechar sidebar com a tecla ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                    toggleSidebar(false);
+                }
+            });
+
+            // Logout
+            document.getElementById('navLogout').addEventListener('click', logout);
+            document.getElementById('dropdownLogout').addEventListener('click', logout);
+
+            // Navegação
+            document.getElementById('navHome').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = '/home';
+            });
+            
+            document.getElementById('navDashboard').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = '/dashboard';
+            });
+            
+            document.getElementById('navUsers').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = '/usersscreen';
+            });
+
+            // Configurar botões
+            btnNewUser.addEventListener('click', () => {
+                editingUserId = null;
+                document.getElementById('userModalTitle').textContent = 'Novo Usuário';
+                document.getElementById('userForm').reset();
+                document.getElementById('userId').value = '';
+                document.getElementById('userStatusInput').value = 'ativo';
+                document.getElementById('statusField').style.display = 'none';
+                document.getElementById('passwordField').style.display = 'block';
+                document.getElementById('userPasswordInput').setAttribute('required', 'required');
+                userModal.show();
+            });
+
+            btnSaveUser.addEventListener('click', saveUser);
+            btnConfirmDelete.addEventListener('click', confirmDelete);
+
+            // Carregar dados
+            await loadUsers();
+        });
+
+        // Carregar usuários
+        async function loadUsers(page = currentPage) {
+            try {
+                // Mostrar loading na tabela
+                const tbody = document.querySelector('#usersTable tbody');
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center"><div class="spinner-border text-primary"></div></td></tr>';
+                
+                const response = await fetch(`/users?page=${page}&per_page=${perPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Erro ao carregar usuários');
+                
+                const data = await response.json();
+                updateUsersTable(data.items);
+                renderPagination(data.pages, data.current_page);
+                
+            } catch (error) {
+                console.error(error);
+                showAlert('Erro ao carregar usuários', 'danger');
+            }
+        }
+
+        // Atualizar tabela de usuários
+        function updateUsersTable(users) {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = '';
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Nenhum usuário encontrado</td></tr>';
+                return;
+            }
+            
+            users.forEach(user => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>
+                            <span class="badge ${user.status === 'inativo' ? 'bg-secondary' : 'bg-success'}">
+                                ${getStatusText(user.status)}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-warning text-white me-1"
+                                onclick="editUser(${user.id}, '${user.name.replace(/'/g, "\\'")}', '${user.status}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger"
+                                onclick="prepareDelete(${user.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Renderizar paginação
+        function renderPagination(totalPages, page) {
+            const container = document.getElementById('pagination');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= totalPages; i++) {
+                container.innerHTML += `
+                    <li class="page-item ${i === page ? 'active' : ''}">
+                        <button class="page-link" onclick="changePage(${i})">${i}</button>
+                    </li>
+                `;
+            }
+        }
+
+        // Mudar página
+        function changePage(page) {
+            currentPage = page;
+            loadUsers(page);
+        }
+
+        // Função global para editar
+        window.editUser = function(id, nome, status) {
+            editingUserId = id;
+
+            document.getElementById('userModalTitle').textContent = 'Editar Usuário';
+            document.getElementById('userId').value = id;
+            document.getElementById('userNameInput').value = nome;
+            document.getElementById('userStatusInput').value = status;
+
+            document.getElementById('statusField').style.display = 'block';
+            document.getElementById('passwordField').style.display = 'none';
+            document.getElementById('userPasswordInput').removeAttribute('required');
+
+            userModal.show();
+        };
+
+        // Função global para preparar exclusão
+        window.prepareDelete = function(id) {
+            deletingUserId = id;
+            deleteModal.show();
+        };
+
+        // Salvar usuário
+        async function saveUser() {
+            const name = document.getElementById('userNameInput').value.trim();
+            const statusValue = document.getElementById('userStatusInput').value;
+            const password = document.getElementById('userPasswordInput').value.trim();
+
+            // Validações
+            if (!name) {
+                showAlert('Nome é obrigatório.', 'warning');
+                return;
+            }
+
+            // Se for novo usuário, verificar senha
+            if (!editingUserId && !password) {
+                showAlert('Senha é obrigatória para novo usuário.', 'warning');
+                return;
+            }
+
+            // Desabilitar botão durante o salvamento
+            btnSaveUser.disabled = true;
+            btnSaveUser.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Salvando...';
+
+            const userData = {
+                name: name,
+            };
+
+            if (editingUserId) {
+                userData.status = statusValue;
+            }
+
+            // Adicionar senha se fornecida
+            if (password) {
+                userData.senha = password;
+            }
+
+            const url = editingUserId ? `/users/${editingUserId}` : '/users';
+            const method = editingUserId ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                if (response.ok) {
+                    userModal.hide();
+                    showAlert(
+                        editingUserId ? 'Usuário atualizado com sucesso!' : 'Usuário criado com sucesso!',
+                        'success'
+                    );
+                    loadUsers(currentPage);
+                } else {
+                    const errorData = await response.json();
+                    showAlert(`Erro: ${errorData.message || 'Falha na operação.'}`, 'danger');
+                }
+            } catch (error) {
+                showAlert('Erro de conexão. Tente novamente.', 'danger');
+            } finally {
+                btnSaveUser.disabled = false;
+                btnSaveUser.innerHTML = 'Salvar';
+            }
+        }
+
+        // Confirmar exclusão
+        async function confirmDelete() {
+            if (!deletingUserId) return;
+
+            try {
+                const response = await fetch(`/users/${deletingUserId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    deleteModal.hide();
+                    showAlert('Usuário excluído com sucesso!', 'success');
+                    loadUsers(currentPage);
+                } else {
+                    showAlert('Erro ao excluir usuário.', 'danger');
+                }
+            } catch (error) {
+                showAlert('Erro de conexão.', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

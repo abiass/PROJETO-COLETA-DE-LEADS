@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Manager | Login</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+:root {
+    --primary: #FFD000;
+    --primary-dark: #E6BE00;
+    --bg-gradient: linear-gradient(135deg, #FFF6CC, #FFE066);
+    --card-bg: #FFFFFF;
+
+    --text-main: #111827;
+    --text-muted: #6B7280;
+
+    --border-soft: #E5E7EB;
+    --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.12);
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    box-shadow: var(--shadow-soft);
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+}
+
+.login-header {
+    background: var(--primary);
+    color: #1F2937;
+    padding: 36px 24px;
+    text-align: center;
+}
+
+.login-header h2 {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.login-header p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.logo {
+    width: 72px;
+    height: 72px;
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 18px;
+}
+
+.login-body {
+    padding: 32px 28px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    padding: 12px 14px;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.35);
+}
+
+.btn-login {
+    background: var(--primary);
+    color: #1F2937;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-weight: 600;
+}
+
+.btn-login:hover {
+    background: var(--primary-dark);
+}
+
+.alert {
+    border-radius: 14px;
+    font-size: 0.9rem;
+}
+
+    </style>
+    
+</head>
+<body>
+
+<div class="login-card">
+    <div class="login-header">
+        <div class="logo">
+            <i class="fas fa-bolt"></i>
+        </div>
+        <h3 class="mb-1">Lead Manager</h3>
+        <small>Gestão de leads</small>
+    </div>
+
+    <div class="login-body">
+        <div id="alert" class="alert" style="display: none;"></div>
+
+        <form id="loginForm">
+            <div class="mb-3">
+                <label class="form-label">Usuário</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" id="username" class="form-control" placeholder="Seu usuário" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    <input type="password" id="password" class="form-control" placeholder="Sua senha" required>
+                    <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label">Lembrar-me</label>
+            </div>
+
+            <button type="submit" class="btn btn-login" id="submitBtn">
+                <span id="btnText">Entrar</span>
+            </button>
+
+
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const alertDiv = document.getElementById('alert');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+  
+
+    togglePasswordBtn.addEventListener('click', () => {
+        passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        togglePasswordBtn.querySelector('i').classList.toggle('fa-eye');
+        togglePasswordBtn.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    function showAlert(msg, type = 'danger') {
+        alertDiv.textContent = msg;
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.style.display = 'block';
+        setTimeout(() => {alertDiv.style.display = 'none'; alertDiv.textContent = '';}, 4000);
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        submitBtn.disabled = true;
+        btnText.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Entrando...';
+
+        try {
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name: usernameInput.value,
+                    senha: passwordInput.value
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('access_token', data.access_token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                showAlert('Login realizado com sucesso!', 'success');
+                setTimeout(() => window.location.href = '/home', 1000);
+            } else {
+                showAlert(data.message || 'Erro ao autenticar');
+            }
+        } catch {
+            showAlert('Erro ao conectar com a API');
+
+        } finally {
+            submitBtn.disabled = false;
+            btnText.textContent = 'Entrar';
+        }
+    });
+</script>
+
+</body>
+</html>
